@@ -1,7 +1,7 @@
 /**
- * Dashboard Page - Modern sidebar layout with navigation
+ * Dashboard Page - Modern sidebar with multi-account switcher
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -35,9 +35,17 @@ const LogoutIcon = () => (
     </svg>
 );
 
+const PlusIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+);
+
 const DashboardPage = () => {
-    const { user, activeAccount, activeProvider, tokenStatus, logout, loading } = useAuth();
+    const { user, accounts, activeAccount, activeProvider, tokenStatus, logout, login, switchAccount, loading } = useAuth();
     const location = useLocation();
+    const [showAccountMenu, setShowAccountMenu] = useState(false);
 
     if (loading) {
         return (
@@ -49,11 +57,11 @@ const DashboardPage = () => {
 
     const getProviderInfo = (provider) => {
         const providers = {
-            google: { color: '#4285f4', label: 'Google', icon: '🔴' },
-            microsoft: { color: '#00a4ef', label: 'Microsoft', icon: '🔷' },
-            zoho: { color: '#e42527', label: 'Zoho', icon: '🟠' },
+            google: { color: '#4285f4', label: 'Google' },
+            microsoft: { color: '#00a4ef', label: 'Microsoft' },
+            zoho: { color: '#e42527', label: 'Zoho' },
         };
-        return providers[provider] || { color: '#64748b', label: provider, icon: '📧' };
+        return providers[provider] || { color: '#64748b', label: provider };
     };
 
     const providerInfo = getProviderInfo(activeProvider);
@@ -62,6 +70,11 @@ const DashboardPage = () => {
         if (path === '/dashboard' && location.pathname === '/dashboard') return true;
         if (path !== '/dashboard' && location.pathname.startsWith(path)) return true;
         return false;
+    };
+
+    const getInitials = (email) => {
+        if (!email) return '?';
+        return email[0].toUpperCase();
     };
 
     return (
@@ -97,49 +110,148 @@ const DashboardPage = () => {
                     </Link>
                 </div>
 
-                {/* Account Section */}
+                {/* Accounts Section - Multi-account switcher */}
                 <div className="sidebar-section">
-                    <span className="sidebar-title">Connected Account</span>
+                    <span className="sidebar-title">Accounts ({accounts.length})</span>
 
-                    <div className="sidebar-link" style={{ cursor: 'default' }}>
-                        <span style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            background: `linear-gradient(135deg, ${providerInfo.color}, ${providerInfo.color}99)`,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '0.875rem',
-                            fontWeight: '600',
-                            color: 'white'
-                        }}>
-                            {user?.name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || '?'}
-                        </span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{
-                                fontSize: '0.875rem',
-                                fontWeight: 500,
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis'
-                            }}>
-                                {user?.name || 'User'}
-                            </div>
-                            <div style={{
-                                fontSize: '0.75rem',
-                                color: 'var(--text-muted)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis'
-                            }}>
-                                {activeAccount || user?.email || providerInfo.label}
-                            </div>
+                    {/* Account list */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                        {accounts.map((account) => {
+                            const info = getProviderInfo(account.provider);
+                            const isActiveAcct = account.email === activeAccount;
+
+                            return (
+                                <button
+                                    key={account.email}
+                                    onClick={() => switchAccount(account.email)}
+                                    className={`sidebar-link ${isActiveAcct ? 'active' : ''}`}
+                                    style={{
+                                        width: '100%',
+                                        textAlign: 'left',
+                                        background: isActiveAcct ? 'var(--bg-glass-hover)' : 'transparent',
+                                        border: 'none'
+                                    }}
+                                >
+                                    <span style={{
+                                        width: '28px',
+                                        height: '28px',
+                                        borderRadius: '50%',
+                                        background: `linear-gradient(135deg, ${info.color}, ${info.color}99)`,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: '0.7rem',
+                                        fontWeight: '600',
+                                        color: 'white',
+                                        flexShrink: 0
+                                    }}>
+                                        {getInitials(account.email)}
+                                    </span>
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div style={{
+                                            fontSize: '0.75rem',
+                                            fontWeight: isActiveAcct ? 600 : 400,
+                                            whiteSpace: 'nowrap',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            color: isActiveAcct ? 'var(--accent-primary)' : 'var(--text-primary)'
+                                        }}>
+                                            {account.email}
+                                        </div>
+                                        <div style={{
+                                            fontSize: '0.65rem',
+                                            color: 'var(--text-muted)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '0.25rem'
+                                        }}>
+                                            <span style={{
+                                                width: '6px',
+                                                height: '6px',
+                                                borderRadius: '50%',
+                                                background: account.is_expired ? 'var(--danger)' : 'var(--success)'
+                                            }}></span>
+                                            {info.label}
+                                        </div>
+                                    </div>
+                                </button>
+                            );
+                        })}
+
+                        {/* Add Account Button */}
+                        <div style={{ position: 'relative' }}>
+                            <button
+                                onClick={() => setShowAccountMenu(!showAccountMenu)}
+                                className="sidebar-link"
+                                style={{
+                                    width: '100%',
+                                    textAlign: 'left',
+                                    background: 'transparent',
+                                    border: '1px dashed var(--border-glass)',
+                                    marginTop: '0.5rem'
+                                }}
+                            >
+                                <PlusIcon />
+                                <span style={{ fontSize: '0.75rem' }}>Add Account</span>
+                            </button>
+
+                            {/* Provider dropdown - appears BELOW the button */}
+                            {showAccountMenu && (
+                                <div style={{
+                                    position: 'absolute',
+                                    left: 0,
+                                    top: '100%',
+                                    marginTop: '0.25rem',
+                                    background: 'var(--bg-secondary)',
+                                    border: '1px solid var(--border-glass)',
+                                    borderRadius: 'var(--radius-md)',
+                                    padding: '0.5rem',
+                                    zIndex: 1000,
+                                    minWidth: '100%',
+                                    boxShadow: 'var(--shadow-lg)'
+                                }}>
+                                    {['google', 'microsoft', 'zoho'].map(provider => {
+                                        const info = getProviderInfo(provider);
+                                        return (
+                                            <button
+                                                key={provider}
+                                                onClick={() => {
+                                                    setShowAccountMenu(false);
+                                                    login(provider);
+                                                }}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '0.5rem',
+                                                    width: '100%',
+                                                    padding: '0.5rem 0.75rem',
+                                                    background: 'transparent',
+                                                    border: 'none',
+                                                    borderRadius: 'var(--radius-sm)',
+                                                    color: 'var(--text-primary)',
+                                                    cursor: 'pointer',
+                                                    fontSize: '0.8rem'
+                                                }}
+                                                onMouseEnter={(e) => e.target.style.background = 'var(--bg-glass-hover)'}
+                                                onMouseLeave={(e) => e.target.style.background = 'transparent'}
+                                            >
+                                                <span style={{
+                                                    width: '8px',
+                                                    height: '8px',
+                                                    borderRadius: '50%',
+                                                    background: info.color
+                                                }}></span>
+                                                {info.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
 
-                {/* Token Status */}
+                {/* Logout Section */}
                 <div className="sidebar-section" style={{ marginTop: 'auto' }}>
                     <div className={`token-status ${tokenStatus?.is_expired ? 'expired' : 'active'}`}>
                         <span style={{
@@ -164,7 +276,7 @@ const DashboardPage = () => {
                         }}
                     >
                         <LogoutIcon />
-                        Logout
+                        Logout All
                     </button>
                 </div>
             </aside>

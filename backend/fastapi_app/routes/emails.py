@@ -61,7 +61,7 @@ async def get_email_service(
             OAuthToken.provider == OAuthProvider.zoho
         )
         token_result = await db.execute(token_stmt)
-        token = token_result.scalar_one_or_none()
+        token = token_result.scalars().first()  # Use first() for multi-account
         if token and token.api_domain:
             zoho_domain = token.api_domain
         else:

@@ -7,7 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { emailService } from '../services/api';
 
 const InboxPage = () => {
-    const { user, activeProvider } = useAuth();
+    const { user, activeAccount, activeProvider } = useAuth();
     const [emails, setEmails] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -15,18 +15,20 @@ const InboxPage = () => {
     const [totalPages, setTotalPages] = useState(1);
     const pageSize = 20;
 
+    // Refetch emails when active account changes
     useEffect(() => {
-        if (user?.id && activeProvider) {
+        if (user?.id && activeAccount) {
+            setEmails([]); // Clear current emails immediately
             setPage(1);
-            fetchEmails();
+            fetchEmails(1); // Pass page directly to avoid stale state
         }
-    }, [user?.id, activeProvider]);
+    }, [user?.id, activeAccount]); // Watch activeAccount (email) not just provider
 
-    const fetchEmails = async () => {
+    const fetchEmails = async (pageNum = page) => {
         try {
             setLoading(true);
             setError(null);
-            const data = await emailService.getInbox(user.id, page, pageSize);
+            const data = await emailService.getInbox(user.id, pageNum, pageSize);
             setEmails(data.messages || []);
             setTotalPages(Math.ceil((data.total || 1) / pageSize));
         } catch (err) {

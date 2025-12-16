@@ -434,6 +434,8 @@ select option {
   top: 60px;
   height: calc(100vh - 60px);
   overflow-y: auto;
+  overflow-x: visible;
+  z-index: 50;
 }
 
 .sidebar-section {

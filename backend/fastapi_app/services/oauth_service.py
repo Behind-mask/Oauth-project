@@ -333,7 +333,7 @@ class OAuthService:
         else:
             return None
         result = await self.db.execute(stmt)
-        token_record = result.scalar_one_or_none()
+        token_record = result.scalars().first()  # Use first() for multi-account (multiple tokens per provider)
         
         if not token_record:
             return None
@@ -394,7 +394,7 @@ class OAuthService:
         else:
             return False
         result = await self.db.execute(stmt)
-        token_record = result.scalar_one_or_none()
+        token_record = result.scalars().first()  # Use first() for multi-account when querying by provider
         
         if token_record:
             # Try to revoke the token first

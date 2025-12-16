@@ -7,11 +7,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { emailService } from '../services/api';
 
 const ComposePage = () => {
-    const { user, accounts, activeProvider } = useAuth();
+    const { user, accounts, activeAccount, activeProvider } = useAuth();
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
 
-    const [selectedProvider, setSelectedProvider] = useState(activeProvider || '');
+    // Use activeAccount (email) as the selected sending account
+    const [selectedAccount, setSelectedAccount] = useState(activeAccount || '');
     const [formData, setFormData] = useState({
         to: '',
         cc: '',
@@ -24,12 +25,12 @@ const ComposePage = () => {
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
 
-    // Update selected provider when activeProvider changes
+    // Update selected account when activeAccount changes
     React.useEffect(() => {
-        if (activeProvider && !selectedProvider) {
-            setSelectedProvider(activeProvider);
+        if (activeAccount) {
+            setSelectedAccount(activeAccount);
         }
-    }, [activeProvider]);
+    }, [activeAccount]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -116,8 +117,8 @@ const ComposePage = () => {
                     <label htmlFor="sender">Send From</label>
                     <select
                         id="sender"
-                        value={selectedProvider}
-                        onChange={(e) => setSelectedProvider(e.target.value)}
+                        value={selectedAccount}
+                        onChange={(e) => setSelectedAccount(e.target.value)}
                         style={{
                             padding: '0.875rem 1rem',
                             background: 'var(--bg-glass)',
@@ -131,8 +132,8 @@ const ComposePage = () => {
                     >
                         {accounts.map(account => (
                             <option
-                                key={account.provider}
-                                value={account.provider}
+                                key={account.email}
+                                value={account.email}
                                 style={{
                                     background: 'var(--bg-secondary)',
                                     color: 'var(--text-primary)'
