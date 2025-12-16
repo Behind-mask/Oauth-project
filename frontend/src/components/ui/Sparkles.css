@@ -1,0 +1,29 @@
+.sparkles-wrapper {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.sparkle {
+    position: absolute;
+    pointer-events: none;
+    animation: sparkle-animation 0.7s ease-out forwards;
+    z-index: 10;
+}
+
+@keyframes sparkle-animation {
+    0% {
+        transform: scale(0) rotate(0deg);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1) rotate(90deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(0) rotate(180deg);
+        opacity: 0;
+    }
+}

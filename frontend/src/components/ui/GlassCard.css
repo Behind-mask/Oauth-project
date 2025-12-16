@@ -1,0 +1,22 @@
+.glass-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+    border-color: var(--border-glass-hover);
+    transform: translateY(-2px);
+}
+
+.glass-card-glow {
+    box-shadow: 0 0 30px var(--glow-color, var(--accent-primary))20;
+}
+
+.glass-card-glow:hover {
+    box-shadow: 0 0 40px var(--glow-color, var(--accent-primary))40;
+}
